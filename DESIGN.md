@@ -187,6 +187,16 @@ Each class costs budget points and unlocks by tier. Each class has its own gear 
 
 More classes can be added later.
 
+### 9.1 Class mix and nametags
+
+- On Fridays, when the plan includes a mob type (for example zombies), the game rolls a class for each mob of that type, so one Friday shows a mix of classes, not only plain mobs.
+- Each class mob shows its class as a nametag (for example "Tank Zombie") so the player can tell it at a glance.
+- Each class has a weight per mob type. Common classes (Tank, Runner) are frequent, uncommon ones (Breacher, Miner/Builder) less so, and special ones are rare.
+- The weights of rarer classes grow with the tier, so late Fridays have more variety and more dangerous mixes.
+- A class costs budget points (8.1), so the mix is limited by the Friday budget.
+- Plain mobs without a class still appear, fewer as the tiers go up.
+- Weights are tunable in config.
+
 ## 10. Villages (companion mod, NOT part of this mod)
 
 This mod does not touch villages, villagers or golems. This section is the design for a separate companion mod that will depend on this one. This mod only exposes what the companion needs: the Friday result (grade, General killed, deaths) and its own events.
