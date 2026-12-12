@@ -301,7 +301,7 @@ Each step is small, tested in game, and committed on its own.
 
 ## 14. Open items
 
-- Verify `sleepless100-1.0.0.jar` exists on the GitHub releases page.
+- v1 status: release 1.0.0 jar exists on GitHub and the CI build and tests pass. Still untested in game: run it in a Prism 1.7.10 Forge instance.
 - Millénaire compatibility check.
 - Reward point costs per item and category: set during balancing.
 - Exact budget growth curve and class point costs: set during balancing.
