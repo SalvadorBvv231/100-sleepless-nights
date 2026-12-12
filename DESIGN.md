@@ -1,7 +1,7 @@
 # 100 Sleepless Nights: Design
 
 Minecraft Forge 1.7.10 (GTNH ExampleMod starter), mod ID `sleepless100`, LGPL-3.0.
-Status: design v2.3, updated 2026-12-12. This replaces the v1.0.0 design; code is rebuilt step by step to match it.
+Status: design v2.4, updated 2026-12-12. This replaces the v1.0.0 design; code is rebuilt step by step to match it.
 
 **Scope:** this mod is about difficulty only (mobs, Fridays, grades, rewards). It does not change villages, villagers or golems. Villages become a separate companion mod (section 10) that depends on this one. v1's village changes are removed.
 
@@ -108,9 +108,11 @@ Performance: about one check per second, cap on how many mobs are curious at onc
 
 ### 8.4 The General
 
+- Every Friday has a General. This is a rule. Champions can also appear as mini-bosses, but the main one is always the General.
 - Leads the horde. Killing him does not end the night but causes a big loss of strength: less coordinated, weaker enemies.
 - At sunrise his work ends: he loses interest and retreats until lost from sight.
 - Killing him gives a reward and counts for the grade, but is not easy.
+- Look: in 1.7.10 he is a zombie with a distinct blue outfit, a name and the marker. A bigger body (golem size) and a custom skin need a client-side renderer and come later. Illagers do not exist in 1.7.10; an illager-style General is a candidate for the 1.21.1 port.
 - Later idea: Shadow of Mordor style memory (he remembers killing the player, returns stronger). Saved per world. Not in the first build.
 
 ### 8.5 General ranks
@@ -124,10 +126,9 @@ Rank affects strength, loot and the reward multiplier.
 | Rare | Blue | x1.5 |
 | Epic | Purple | x2.0 |
 | Legend | Red | x3.0 |
+| Gold | Gold | x5.0 |
 
-Red is the top rank for now; a gold rank is a possible later addition after balancing.
-
-Chance of each rank by day (percent, each row sums to 100). Progress moves share from lower ranks to higher ones:
+Chance of each rank by day (percent, each row sums to 100). Progress moves share from lower ranks to higher ones. Gold never rolls from this table; it is only earned by ascension.
 
 | Days | Gray | Green | Blue | Purple | Red |
 |---|---|---|---|---|---|
@@ -136,6 +137,13 @@ Chance of each rank by day (percent, each row sums to 100). Progress moves share
 | 50-74 | 40 | 35 | 18 | 6 | 1 |
 | 75-99 | 20 | 33 | 28 | 15 | 4 |
 | 100+ | 5 | 20 | 30 | 30 | 15 |
+
+Ascension: if the General is not killed, the next Friday's General is one rank higher.
+- Gray, Green, Blue: one Friday alive to go up one rank.
+- Purple to Red: needs 2 Fridays alive.
+- Red to Gold: needs 3 Fridays alive.
+- Gold stays Gold and only gets harder (Gold+, Gold++, ...). The reward does not increase, only the difficulty.
+- When a General is killed, the next one is rolled from the day table again.
 
 All numbers are tunable in config.
 
@@ -163,10 +171,48 @@ Reward chest:
 - Loot is bought from a points pool: pool = grade % x General rank multiplier.
 - The pool is randomly split across categories: unique gear (random unique enchantments), enchanted books, rare items, potions, materials, valuables.
 - Rarer items cost more points, so a better grade and a better General mean more and better loot. Diamonds can appear but have a price, so they are not guaranteed.
+- Killing the General adds the General drop (8.8) on top of the chest.
 
 ### 8.7 First diamond Friday
 
 The first Friday after day 100 is special: only zombies, all in full diamond.
+
+### 8.8 General drop (points system)
+
+Every rank can drop anything. Items cost points and the rank's pool decides what it can afford, so cheap ranks simply cannot choose expensive items.
+
+| Rank | Drop pool |
+|---|---|
+| Gray | 40 |
+| Green | 70 |
+| Blue | 110 |
+| Purple | 170 |
+| Red | 260 |
+| Gold | 400 |
+
+The pool and the chance of expensive items grow with the tier, the grades of previous Fridays and, when the companion mod is present, village reputation. Gold+ does not add to the pool.
+
+| Item | Cost |
+|---|---|
+| Iron or gold stack, arrows | 5 |
+| Obsidian x4, golden carrots x8 | 5-6 |
+| Bottles o' Enchanting x8 (on top of normal XP) | 6 |
+| Golden apple | 12 |
+| Diamonds x3 | 15 |
+| Saddle | 15 |
+| Enchanted book I-II / III+ / max | 20 / 35 / 50 |
+| Enchanted golden apple | 60 |
+| Unique gear: Rare / Epic / Legendary | 90 / 150 / 240 |
+| God piece | 400 |
+
+What each rank can afford: Gray and Green cannot afford unique gear (Green can afford an enchanted golden apple). Blue can afford one Rare unique, Purple an Epic one, Red a Legendary one, and Gold a god piece. Each draw is weighted, so expensive items are rare even when affordable.
+
+### 8.9 Unique gear and god armor
+
+- Unique gear has a name and special enchantments; higher tiers have more and stronger ones.
+- Legendary items may exceed vanilla enchantment caps (example: Sharpness 8). Levels above vanilla are set directly on the item.
+- **Good armor** means each piece carries level IV of all these at the same time: Protection, Blast Protection, Fire Protection, Projectile Protection, Unbreaking and Thorns, plus Feather Falling on boots. Normally exclusive enchantments are combined directly on the item.
+- **God armor:** only a Gold General can drop it, about 10% per kill, and only one piece at a time. A god piece is good armor plus a special bonus (extra hearts, speed, ...). A god weapon is a separate, equally rare drop.
 
 ## 9. Mob classes
 
