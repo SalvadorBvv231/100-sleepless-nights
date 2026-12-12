@@ -1,7 +1,7 @@
 # 100 Sleepless Nights: Design
 
 Minecraft Forge 1.7.10 (GTNH ExampleMod starter), mod ID `sleepless100`, LGPL-3.0.
-Status: design v2.1, updated 2026-12-12. This replaces the v1.0.0 design; code is rebuilt step by step to match it.
+Status: design v2.2, updated 2026-12-12. This replaces the v1.0.0 design; code is rebuilt step by step to match it.
 
 ## 1. Goal
 
@@ -31,7 +31,9 @@ Three kinds of change:
 
 ## 4. Normal mobs
 
-- Zombies do not burn in sunlight but are slow in daylight, so days stay calm. Tougher than vanilla.
+- Zombies and skeletons burn in sunlight like vanilla unless they wear a helmet. A helmeted zombie is the daytime threat. Zombies are tougher than vanilla.
+- Night spawns grow slowly each day and jump a little at each tier.
+- Small groups of classes appear on normal nights from tier 2 or 3, not only on Fridays.
 - Skeletons aim better and shoot from farther. More charged creepers.
 - Enchanted gear can appear from tier 1, rare at first and slowly more common.
 - Diamond gear from day 100. Enchanted diamond possible after that.
@@ -184,34 +186,97 @@ More classes can be added later.
 
 ## 10. Villages
 
+Villages are tied to the Fridays: saving villagers, improving the village and killing Generals build the player's reputation there. Reputation drives prices, respect, offers and the village economy.
+
 ### 10.1 Villagers
 
+- Names and professions are shown (names come from Village Names when installed, see section 11).
 - Routine like newer versions: work at the job site, farmers harvest, meeting point, go home. Earlier bedtime at high tiers.
 - Can climb ladders.
 - In danger: alarm, run to the nearest closed safe shelter, close doors behind them, use buttons, levers, pressure plates, trapdoors and fence gates. Avoid lava, fire, cliffs. Known mechanisms only.
-- Later (big feature): profession tiers (Novice to Master) like newer versions, discounts for curing a zombie villager, a "hero" discount for surviving Fridays, easier trading interaction.
+- Villagers flee from zombie villagers and from zombies.
 
-### 10.2 Golems
+### 10.2 Zombie villagers
+
+- A villager becomes a zombie villager only by being killed by a zombie.
+- Zombie villagers do not burn in sunlight and never despawn. They stay a constant danger to their former friends, who run from them.
+- Golems hesitate to attack them.
+- A zombie villager caged behind iron bars (metal grate) is left alone by golems, so the player can keep it safe until cured.
+- Curing works like vanilla (weakness potion plus golden apple) and gives the player a permanent personal discount with that villager.
+
+### 10.3 Reputation
+
+- One reputation score per village (and a personal bonus per cured villager).
+- Raised by: surviving a Friday (scaled by the grade), saving villagers, killing the General, killing mobs near the village while a villager witnesses it, helping with favors, trading, repairing golems.
+- Lowered by: villagers lost, village blocks destroyed, lost Fridays.
+- Effects: prices, how villagers greet and treat the player, which offers and trades are unlocked, and the village economy.
+- Starting numbers (all tunable): hero discount up to -20% on all trades in the village, cured-villager discount -15%, total discount capped at -35%.
+- `/sleepless village` shows prosperity and the player's reputation.
+
+### 10.4 Professions and tiers
+
+- Five levels per profession: Novice, Apprentice, Journeyman, Expert, Master.
+- Each villager gains experience from trades and unlocks better trades per level.
+- Modded professions are left alone.
+
+### 10.5 New trading system
+
+Replaces the inconsistent 1.7.10 trading.
+- Fixed, readable trade lists per profession and level, defined in a data file so they are easy to tune and other mods can add to them.
+- No random trade locking: trades restock every morning.
+- Villager name, profession and level are shown. Quick-trade with shift-click.
+- Prices follow reputation (10.3).
+
+### 10.6 Favors
+
+- Simple requests from villagers: bring items, clear zombies near the farm, repair a golem.
+- Reward: reputation, and sometimes an item.
+- Trust per villager grows with completed favors.
+
+### 10.7 Golems
 
 - Guards: patrol the village edge at night, protect villagers first.
 - Repair with an iron ingot.
+- Losing a golem lowers the grade less than losing a villager.
 
-### 10.3 Village economy
+### 10.8 Village economy
 
 - A prosperity score. It grows with trades, harvests, new villagers and the player's help (building, lighting, killing mobs near the village, repairing golems). It falls with dead villagers, destroyed blocks and lost raids.
 - Prosperity pays for more and stronger golems, then upgrades: repairs, lights, fences; walls and lookout posts later.
 - Ignored villages keep a small base income (weak, not helpless).
-- `/sleepless village` shows prosperity.
 
-### 10.4 Later version
+### 10.9 Later version
 
 Villagers building whole new structures.
 
-## 11. Compatibility
+## 11. Compatibility and versions
 
-- Twilight Forest: untouched.
-- Millénaire NPCs: untouched. Compatibility not verified yet.
-- Other mods' blocks: handled by the material rule in section 5.
+### 11.1 Built for several versions
+
+- The rules (budget, grades, ranks, reputation, prosperity, trade tables) are plain Java with no Minecraft imports, in the `core/` layer.
+- A thin adapter per Minecraft version connects `core/` to the game. Target now: 1.7.10. Planned next: 1.21.1 (fewer limits), and other relevant versions later.
+- Anything that only one version can do lives in its adapter, never in `core/`.
+
+### 11.2 Rules for living with other mods
+
+1. Extend, never replace: we use the vanilla villager and keep our data on it. Other mods keep their own entities, names and jobs.
+2. Auto-yield: when another mod handles the same thing (names, professions, trading screen), our version of that feature switches off.
+3. Never buff, re-gear or count other mods' bosses and mobs in our caps.
+4. Every feature has a config switch.
+5. Block rule (section 5) is by material, never by mod ID.
+
+### 11.3 Per mod
+
+| Mod | Versions | What we do |
+|---|---|---|
+| Minecraft Comes Alive (MCA) | 1.7.10 and newer | Its villagers keep their interaction, family and names. We add reputation and Friday rules on top and yield the interaction UI. |
+| Village Names | 1.7.10 and newer | We read its names and never generate our own when it is present. Names carry over when a villager is zombified and cured. |
+| Helpful Villagers | 1.7.10 | Its working professions and guild halls win. We skip our routine for those villagers; reputation and discounts still apply. |
+| Millénaire | 1.7.10 | Its NPCs are untouched. Compatibility not verified yet. |
+| Mutant Creatures (1.7.10) / Mutant Beasts (newer) | all | Never buffed or re-geared, not counted in our caps. Optional idea: buyable boss class for Fridays (off by default, undecided). |
+| MineColonies | 1.12.2 and newer, not 1.7.10 | Citizens are not villagers, so our villager features skip them. A setting decides how Fridays treat a colony. |
+| Twilight Forest | 1.7.10 and newer | Untouched. |
+| Village worldgen mods (for example Pinchbus Alive Villages, 1.19 to 1.20 only) | newer | Our rules read villages by structure, so they work on bigger villages. |
 
 ## 12. Commands and config
 
@@ -223,7 +288,7 @@ Villagers building whole new structures.
 1. Verify v1 builds and runs in a Prism 1.7.10 Forge instance. Fix what is broken.
 2. Remove old rules (no-diamond-before-150, fixed Friday scaling, "never break other mods' blocks").
 3. Normal mob changes, spawn fixes, material block rule.
-4. Classes, gear levels and class look.
+4. Classes, gear levels and class look (keep rules in `core/`, no Minecraft imports).
 5. Point-budget Friday engine with the death rule, announcement, General and ranks.
 6. Grade and reward chest.
 7. Speed lunge.
@@ -241,4 +306,7 @@ Each step is small, tested in game, and committed on its own.
 - Reward point costs per item and category: set during balancing.
 - Exact budget growth curve and class point costs: set during balancing.
 - Class look: exact colors and headwear per class.
-- Villager tiers, discounts and trading changes: design later.
+- Favors: exact list of requests and rewards.
+- Villager trade tables: exact trades per profession and level.
+- Mutants as buyable Friday bosses: undecided (off by default).
+- Which Minecraft versions after 1.7.10 get an adapter first (1.21.1 planned).
