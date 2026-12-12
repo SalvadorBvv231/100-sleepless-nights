@@ -1,7 +1,9 @@
 # 100 Sleepless Nights: Design
 
 Minecraft Forge 1.7.10 (GTNH ExampleMod starter), mod ID `sleepless100`, LGPL-3.0.
-Status: design v2.2, updated 2026-12-12. This replaces the v1.0.0 design; code is rebuilt step by step to match it.
+Status: design v2.3, updated 2026-12-12. This replaces the v1.0.0 design; code is rebuilt step by step to match it.
+
+**Scope:** this mod is about difficulty only (mobs, Fridays, grades, rewards). It does not change villages, villagers or golems. Villages become a separate companion mod (section 10) that depends on this one. v1's village changes are removed.
 
 ## 1. Goal
 
@@ -154,6 +156,7 @@ Modifiers on the percentage (tunable):
 - Villager lost: -5 each.
 - Golem lost: -2 each (a villager matters more than a golem).
 - Clamped to 0-100.
+- Villager and golem deaths are only counted (read), never changed by this mod.
 
 Reward chest:
 - A chest appears in front of the player with a sign showing the title and percentage.
@@ -184,9 +187,11 @@ Each class costs budget points and unlocks by tier. Each class has its own gear 
 
 More classes can be added later.
 
-## 10. Villages
+## 10. Villages (companion mod, NOT part of this mod)
 
-Villages are tied to the Fridays: saving villagers, improving the village and killing Generals build the player's reputation there. Reputation drives prices, respect, offers and the village economy.
+This mod does not touch villages, villagers or golems. This section is the design for a separate companion mod that will depend on this one. This mod only exposes what the companion needs: the Friday result (grade, General killed, deaths) and its own events.
+
+In the companion, villages are tied to the Fridays: saving villagers, improving the village and killing Generals build the player's reputation there. Reputation drives prices, respect, offers and the village economy.
 
 ### 10.1 Villagers
 
@@ -267,6 +272,8 @@ Villagers building whole new structures.
 
 ### 11.3 Per mod
 
+Villager rows describe the companion mod. This mod itself only has to avoid breaking these mods.
+
 | Mod | Versions | What we do |
 |---|---|---|
 | Minecraft Comes Alive (MCA) | 1.7.10 and newer | Its villagers keep their interaction, family and names. We add reputation and Friday rules on top and yield the interaction UI. |
@@ -280,22 +287,20 @@ Villagers building whole new structures.
 
 ## 12. Commands and config
 
-- `/sleepless` commands carry over from v1 and gain `village`.
+- `/sleepless` commands carry over from v1.
 - `sleepless100.cfg`: tier days, budget start and growth, class costs, unlock days, curiosity limits, lunge timings, grade modifiers, rank odds, reward costs, breakable materials and protected blocks.
 
 ## 13. Build order (draft, finalized in the build plan)
 
 1. Verify v1 builds and runs in a Prism 1.7.10 Forge instance. Fix what is broken.
-2. Remove old rules (no-diamond-before-150, fixed Friday scaling, "never break other mods' blocks").
+2. Remove old rules and village code (no-diamond-before-150, fixed Friday scaling, "never break other mods' blocks", golem and villager tweaks).
 3. Normal mob changes, spawn fixes, material block rule.
 4. Classes, gear levels and class look (keep rules in `core/`, no Minecraft imports).
 5. Point-budget Friday engine with the death rule, announcement, General and ranks.
 6. Grade and reward chest.
 7. Speed lunge.
 8. Curiosity.
-9. Villager routine and shelter.
-10. Golem guards and prosperity.
-11. Polish, balance, release.
+9. Polish, balance, release.
 
 Each step is small, tested in game, and committed on its own.
 
